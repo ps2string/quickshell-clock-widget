@@ -6,37 +6,27 @@ import Quickshell.Wayland
 
 ShellRoot {
     id: root
-
-    // ==========================================
-    // 1. Live-Reload File Reader (From Snippet)
-    // ==========================================
     FileView {
         id: colorFile
-        // Change this path to exactly where your wallpaper app saves colors.json!
         path: Quickshell.env("HOME") + "/.config/quickshell/colors.json"
         watchChanges: true
         onFileChanged: colorFile.reload()
         blockLoading: true
     }
 
-    // ==========================================
-    // 2. Reactive JSON Parser
-    // ==========================================
     readonly property var rawColors: {
         try {
             let data = colorFile.text();
             if (!data) return {};
             let parsed = JSON.parse(data);
-            // Supports standard JSON or Matugen-style nested "colors" object
             return parsed.colors || parsed;
         } catch(e) {
             return {};
         }
     }
 
-    // ==========================================
-    // 3. Fallback Mapping (Matches your colors.json)
-    // ==========================================
+    // fallback colors
+
     property color accent:       rawColors.accent       || "#ffb3b2"
     property color accentDim:    rawColors.accentDim    || "#733334"
     property color accentOnDim:  rawColors.accentOnDim  || "#ffdad8"
@@ -45,17 +35,11 @@ ShellRoot {
     property color textPrimary:  rawColors.textPrimary  || "#f0dedd"
     property color outline:      rawColors.outline      || "#a08c8b"
 
-    // ==========================================
-    // 4. System Clock
-    // ==========================================
     SystemClock {
         id: mainClock
         precision: SystemClock.Minutes
     }
 
-    // ==========================================
-    // 5. Multi-Monitor Spawner
-    // ==========================================
     Variants {
         model: Quickshell.screens
 
@@ -84,10 +68,6 @@ ShellRoot {
                 mask: Region {
                     item: mainWidgetCard
                 }
-
-                // ==========================================
-                // 6. Android 16 Expressive Widget Card
-                // ==========================================
                 Rectangle {
                     id: mainWidgetCard
                     anchors.fill: parent
@@ -120,7 +100,6 @@ ShellRoot {
                             spacing: 10
                             Layout.alignment: Qt.AlignHCenter
 
-                            // Hour Block
                             Rectangle {
                                 implicitWidth: 96
                                 implicitHeight: 96
@@ -143,7 +122,6 @@ ShellRoot {
                                 }
                             }
 
-                            // Minute Block
                             Rectangle {
                                 implicitWidth: 96
                                 implicitHeight: 96
@@ -167,7 +145,6 @@ ShellRoot {
                             }
                         }
 
-                        // Date Badge
                         Rectangle {
                             Layout.alignment: Qt.AlignHCenter
                             implicitWidth: dateContent.implicitWidth + 24
